@@ -1,0 +1,240 @@
+import type { BoardControlState, SubExperiment } from '../../types/lab';
+
+export const DM203_INITIAL_STATE: BoardControlState = {
+  jumpers: {},
+  pots: {},
+  memory: {
+    d2_count: 0, // 00..99 decimal counter for D3-2
+  },
+};
+
+export const DM203_INTERNAL_GROUNDS = [
+  'dm203:D1_GND',
+  'dm203:D2_GND',
+  'dm203:D3_GND',
+];
+
+export const DM203_EXPERIMENTS: SubExperiment[] = [
+  {
+    id: 'dm203-1a',
+    code: '1.1',
+    title: 'Bộ giải mã 2 bit → 4 đường dùng cổng logic (74LS04 + 74LS11)',
+    boardSection: 'D3-1: DECODER (2-to-4)',
+    objective:
+      'Khảo sát bộ giải mã 2-sang-4 đường điều khiển tác động mức cao (1) với chân cho phép tích cực thấp Ē.',
+    steps: [
+      'Cấp nguồn +5V và GND cho mảng D3-1.',
+      'Nối A (LSB) → LS7, B (MSB) → LS8, chân cho phép Ē → DS1. Nối Y0..Y3 tới LED1..LED4.',
+      'Đặt DS1 = 0 (cho phép giải mã), gạt LS8, LS7 qua 4 tổ hợp (00, 01, 10, 11) để thấy đúng 1 đèn LED tương ứng sáng.',
+      'Đặt DS1 = 1 (cấm giải mã): tất cả Y0..Y3 đều về mức 0 bất kể A, B.',
+    ],
+    tableTitle: 'Bảng chân lý giải mã 2 → 4 (Bảng D3-1)',
+    tableHeaders: ['Ē (DS1)', 'B (LS8)', 'A (LS7)', 'Y3', 'Y2', 'Y1', 'Y0'],
+    tableRows: [
+      ['0', '0', '0', '0', '0', '0', '1'],
+      ['0', '0', '1', '0', '0', '1', '0'],
+      ['0', '1', '0', '0', '1', '0', '0'],
+      ['0', '1', '1', '1', '0', '0', '0'],
+      ['1', 'X', 'X', '0', '0', '0', '0'],
+    ],
+    preset: {
+      id: 'dm203-1a',
+      mainPower: true,
+      wires: [
+        { from: 'dtlab:+5V', to: 'dm203:D1_VCC', color: 'red' },
+        { from: 'dtlab:GND1', to: 'dm203:D1_GND', color: 'black' },
+        { from: 'dtlab:LS7', to: 'dm203:D1_2_A', color: 'yellow' },
+        { from: 'dtlab:LS8', to: 'dm203:D1_2_B', color: 'blue' },
+        { from: 'dtlab:DS1', to: 'dm203:D1_2_E', color: 'blue' },
+        { from: 'dm203:D1_2_Y0', to: 'dtlab:LED1', color: 'green' },
+        { from: 'dm203:D1_2_Y1', to: 'dtlab:LED2', color: 'green' },
+        { from: 'dm203:D1_2_Y2', to: 'dtlab:LED3', color: 'green' },
+        { from: 'dm203:D1_2_Y3', to: 'dtlab:LED4', color: 'green' },
+      ],
+      boardState: { ...DM203_INITIAL_STATE },
+      dtlab: {
+        switches: { LS7: 1, LS8: 0 },
+        ds1: 0,
+        ds2: 0,
+      },
+      afg: { powerOn: false },
+      scope: { running: false },
+    },
+  },
+  {
+    id: 'dm203-1b',
+    code: '1.2',
+    title: 'Bộ giải mã 3 bit → 8 đường chuyên dụng (IC4 74LS138)',
+    boardSection: 'D3-1: DECODER (74LS138)',
+    objective:
+      'Khảo sát vi mạch giải mã 3-sang-8 74LS138 với 3 chân cho phép (G1=1, G2A=0, G2B=0) và 8 lối ra tác động mức thấp (0).',
+    steps: [
+      'Cấp +5V và GND cho D3-1. Nối A→LS6, B→LS7, C→LS8; nối G1→LS12, G2A→DS1, G2B→DS2.',
+      'Nối 8 lối ra Y0..Y7 tới LED1..LED8 trên bàn DTLAB-201N.',
+      'Đặt LS12=1, DS1=0, DS2=0 để mở khóa IC. Thay đổi C, B, A từ 000 đến 111: đúng 1 LED tương ứng TẮT (mức 0), 7 LED còn lại SÁNG (mức 1).',
+      'Thử đưa LS12=0 hoặc DS1=1: toàn bộ Y0..Y7 lên mức 1 (tất cả LED sáng).',
+    ],
+    preset: {
+      id: 'dm203-1b',
+      mainPower: true,
+      wires: [
+        { from: 'dtlab:+5V', to: 'dm203:D1_VCC', color: 'red' },
+        { from: 'dtlab:GND1', to: 'dm203:D1_GND', color: 'black' },
+        { from: 'dtlab:LS6', to: 'dm203:D1_138_A', color: 'yellow' },
+        { from: 'dtlab:LS7', to: 'dm203:D1_138_B', color: 'yellow' },
+        { from: 'dtlab:LS8', to: 'dm203:D1_138_C', color: 'yellow' },
+        { from: 'dtlab:LS12', to: 'dm203:D1_138_G1', color: 'blue' },
+        { from: 'dtlab:DS1', to: 'dm203:D1_138_G2A', color: 'blue' },
+        { from: 'dtlab:DS2', to: 'dm203:D1_138_G2B', color: 'blue' },
+        { from: 'dm203:D1_138_Y0', to: 'dtlab:LED1', color: 'green' },
+        { from: 'dm203:D1_138_Y1', to: 'dtlab:LED2', color: 'green' },
+        { from: 'dm203:D1_138_Y2', to: 'dtlab:LED3', color: 'green' },
+        { from: 'dm203:D1_138_Y3', to: 'dtlab:LED4', color: 'green' },
+        { from: 'dm203:D1_138_Y4', to: 'dtlab:LED5', color: 'green' },
+        { from: 'dm203:D1_138_Y5', to: 'dtlab:LED6', color: 'green' },
+        { from: 'dm203:D1_138_Y6', to: 'dtlab:LED7', color: 'green' },
+        { from: 'dm203:D1_138_Y7', to: 'dtlab:LED8', color: 'green' },
+      ],
+      boardState: { ...DM203_INITIAL_STATE },
+      dtlab: {
+        switches: { LS6: 1, LS7: 0, LS8: 1, LS12: 1 },
+        ds1: 0,
+        ds2: 0,
+      },
+      afg: { powerOn: false },
+      scope: { running: false },
+    },
+  },
+  {
+    id: 'dm203-1c',
+    code: '1.3',
+    title: 'Bộ giải mã BCD → LED 7 đoạn (IC5 74LS47)',
+    boardSection: 'D3-1: DECODER (74LS47 + DS1)',
+    objective:
+      'Giải mã 4 bit mã BCD (D, C, B, A) hiển thị trực tiếp số thập phân 0–9 trên đèn LED 7 đoạn DS1 và khảo sát các chân điều khiển LT (Lamp Test), RBI, RBO.',
+    steps: [
+      'Cấp +5V và GND cho D3-1. Nối A→LS1, B→LS2, C→LS3, D→LS4; nối LT→DS1, RBI→DS2, RBO→LS12.',
+      'Đặt DS1=1, DS2=1, LS12=1. Gạt LS4..LS1 nhập các số BCD từ 0000 (0) đến 1001 (9) và quan sát LED 7 đoạn DS1 trên bản mạch sáng đúng chữ số thập phân.',
+      'Thử gạt DS1 (LT) = 0: tất cả 7 thanh sáng thành số 8 (chế độ kiểm tra đèn).',
+      'Thử nhập 0000 và gạt DS2 (RBI) = 0: số 0 vô nghĩa bị tắt (xóa số 0 đầu). Thử gạt LS12 (RBO) = 0: tắt toàn bộ đèn.',
+    ],
+    errata: [
+      'Đính chính giáo trình: Hình D3-1c trong tài liệu ghi nhầm nhãn IC5 thành IC4 và vẽ công tắc DS3 nối vào RBO, nhưng bàn DTLAB-201N chỉ có DS1–DS2 nên hướng dẫn ở mục 4.1 đã chỉ định dùng LS12 nối vào RBO.',
+    ],
+    preset: {
+      id: 'dm203-1c',
+      mainPower: true,
+      wires: [
+        { from: 'dtlab:+5V', to: 'dm203:D1_VCC', color: 'red' },
+        { from: 'dtlab:GND1', to: 'dm203:D1_GND', color: 'black' },
+        { from: 'dtlab:LS1', to: 'dm203:D1_47_A', color: 'yellow' },
+        { from: 'dtlab:LS2', to: 'dm203:D1_47_B', color: 'yellow' },
+        { from: 'dtlab:LS3', to: 'dm203:D1_47_C', color: 'yellow' },
+        { from: 'dtlab:LS4', to: 'dm203:D1_47_D', color: 'yellow' },
+        { from: 'dtlab:DS1', to: 'dm203:D1_47_LT', color: 'blue' },
+        { from: 'dtlab:DS2', to: 'dm203:D1_47_RBI', color: 'blue' },
+        { from: 'dtlab:LS12', to: 'dm203:D1_47_RBO', color: 'blue' },
+      ],
+      boardState: { ...DM203_INITIAL_STATE },
+      dtlab: {
+        switches: { LS1: 1, LS2: 0, LS3: 1, LS4: 0, LS12: 1 }, // BCD 0101 = 5
+        ds1: 1,
+        ds2: 1,
+      },
+      afg: { powerOn: false },
+      scope: { running: false },
+    },
+  },
+  {
+    id: 'dm203-2',
+    code: '2',
+    title: 'Bộ đếm thập phân 2 chữ số (74LS90 + 74LS47 + 2 LED 7 đoạn)',
+    boardSection: 'D3-2: COUNTER WITH BCD TO 7-SEGMENT DISPLAY',
+    objective:
+      'Khảo sát bộ đếm thập phân 00–99 gồm hai tầng IC 74LS90 nối tầng giải mã sang 2 LED 7 đoạn (×1 và ×10) và đối chiếu mã BCD 8 bit trên LED0..LED7.',
+    steps: [
+      'Cấp +5V và GND cho mảng D3-2. Nối CLK → DS1 (PS1), CLR → DS2 (PS2), LT → LS12 (đặt LS12 = 1).',
+      'Nối BCD hàng đơn vị (A1..D1) → LED0..LED3 và hàng chục (A2..D2) → LED4..LED7.',
+      'Bấm nút "Xung ↑" của DS1 nhiều lần để đếm tiến 00 → 01 → ... → 09 → 10 → 11... Quan sát 2 đèn LED 7 đoạn DS1 (×1), DS2 (×10) khớp với mã nhị phân trên LED0..LED7.',
+      'Bấm "Xung ↑" của DS2 (hoặc bật DS2 = 1) để xóa bộ đếm về 00. Thử gạt LS12 (LT) = 0 để kiểm tra toàn bộ thanh LED (hiện 88).',
+    ],
+    preset: {
+      id: 'dm203-2',
+      mainPower: true,
+      wires: [
+        { from: 'dtlab:+5V', to: 'dm203:D2_VCC', color: 'red' },
+        { from: 'dtlab:GND1', to: 'dm203:D2_GND', color: 'black' },
+        { from: 'dtlab:DS1', to: 'dm203:D2_CLK', color: 'yellow' },
+        { from: 'dtlab:DS2', to: 'dm203:D2_CLR', color: 'blue' },
+        { from: 'dtlab:LS12', to: 'dm203:D2_LT', color: 'blue' },
+        { from: 'dm203:D2_A1', to: 'dtlab:LED0', color: 'green' },
+        { from: 'dm203:D2_B1', to: 'dtlab:LED1', color: 'green' },
+        { from: 'dm203:D2_C1', to: 'dtlab:LED2', color: 'green' },
+        { from: 'dm203:D2_D1', to: 'dtlab:LED3', color: 'green' },
+        { from: 'dm203:D2_A2', to: 'dtlab:LED4', color: 'green' },
+        { from: 'dm203:D2_B2', to: 'dtlab:LED5', color: 'green' },
+        { from: 'dm203:D2_C2', to: 'dtlab:LED6', color: 'green' },
+        { from: 'dm203:D2_D2', to: 'dtlab:LED7', color: 'green' },
+      ],
+      boardState: {
+        jumpers: {},
+        pots: {},
+        memory: { d2_count: 14 },
+      },
+      dtlab: {
+        switches: { LS12: 1 },
+        ds1: 0,
+        ds2: 0,
+      },
+      afg: { powerOn: false },
+      scope: { running: false },
+    },
+  },
+  {
+    id: 'dm203-3',
+    code: '3',
+    title: 'Bộ mã hóa 4→2 (74LS27) & Mã hóa ưu tiên 8→3 (74LS148)',
+    boardSection: 'D3-3: ENCODER',
+    objective:
+      'Khảo sát bộ mã hóa 4→2 dùng cổng logic (IC1) và bộ mã hóa ưu tiên 8→3 tích cực mức thấp 74LS148 (IC2, mức ưu tiên giảm dần từ I7 → I0).',
+    steps: [
+      'Cấp +5V và GND cho mảng D3-3.',
+      'Với IC2 74LS148 (nạp sẵn): nối I0..I7 → LS1..LS8, chân cho phép EĪ → DS1; nối A0→LED0, A1→LED1, A2→LED2, GS→LED5, EO→LED6.',
+      'Đặt DS1 (EĪ) = 0, tất cả LS1..LS8 = 1 (không có đầu vào tích cực): A2 A1 A0 = 111, GS = 1, EO = 0.',
+      'Đưa một hoặc nhiều công tắc về 0 (ví dụ LS6 = 0 và LS3 = 0): IC chỉ mã hóa đầu vào có chỉ số cao hơn (I5 → A2 A1 A0 = 010 đảo bù của 5, GS = 0, EO = 1).',
+    ],
+    errata: [
+      'Đính chính giáo trình: Tiêu đề cột ngõ ra của Bảng D3-5 bị in nhầm thành "LỐI ra – Input" (đúng là "LỐI RA – Output"), và mục 2 trang 91 ghi nhầm "Bộ giải mã" thay vì "Bộ mã hóa".',
+    ],
+    preset: {
+      id: 'dm203-3',
+      mainPower: true,
+      wires: [
+        { from: 'dtlab:+5V', to: 'dm203:D3_VCC', color: 'red' },
+        { from: 'dtlab:GND1', to: 'dm203:D3_GND', color: 'black' },
+        { from: 'dtlab:LS1', to: 'dm203:D3_148_I0', color: 'yellow' },
+        { from: 'dtlab:LS2', to: 'dm203:D3_148_I1', color: 'yellow' },
+        { from: 'dtlab:LS3', to: 'dm203:D3_148_I2', color: 'yellow' },
+        { from: 'dtlab:LS4', to: 'dm203:D3_148_I3', color: 'yellow' },
+        { from: 'dtlab:LS5', to: 'dm203:D3_148_I4', color: 'yellow' },
+        { from: 'dtlab:LS6', to: 'dm203:D3_148_I5', color: 'yellow' },
+        { from: 'dtlab:LS7', to: 'dm203:D3_148_I6', color: 'yellow' },
+        { from: 'dtlab:LS8', to: 'dm203:D3_148_I7', color: 'yellow' },
+        { from: 'dtlab:DS1', to: 'dm203:D3_148_EI', color: 'blue' },
+        { from: 'dm203:D3_148_A0', to: 'dtlab:LED0', color: 'green' },
+        { from: 'dm203:D3_148_A1', to: 'dtlab:LED1', color: 'green' },
+        { from: 'dm203:D3_148_A2', to: 'dtlab:LED2', color: 'green' },
+        { from: 'dm203:D3_148_GS', to: 'dtlab:LED5', color: 'green' },
+        { from: 'dm203:D3_148_EO', to: 'dtlab:LED6', color: 'green' },
+      ],
+      boardState: { ...DM203_INITIAL_STATE },
+      dtlab: {
+        switches: { LS1: 1, LS2: 1, LS3: 0, LS4: 1, LS5: 1, LS6: 0, LS7: 1, LS8: 1 },
+        ds1: 0,
+        ds2: 0,
+      },
+      afg: { powerOn: false },
+      scope: { running: false },
+    },
+  },
+];

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*.local
+*.log
+.DS_Store
+các bài hướng dẫn thực hành/
+thiết bị thực hành chung/
